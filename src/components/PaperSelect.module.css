@@ -1,0 +1,112 @@
+/* PaperSelect —— 纸墨风自定义下拉选择器（零系统默认箭头、全平台像素级居中） */
+
+.root {
+  position: relative;
+  width: 100%;
+}
+
+.trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: 1;
+  text-align: left;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.underline {
+  height: 40px;
+  padding: 0 2px 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.outlined {
+  height: 42px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+}
+
+.open {
+  border-color: var(--accent);
+}
+
+.chevron {
+  flex: none;
+  color: var(--ink-muted);
+  transition: transform 160ms var(--ease-out);
+}
+
+.open .chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 220px;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--paper-bright);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-sheet);
+}
+
+.option,
+.optionSelected {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: 1;
+  text-align: left;
+}
+
+.option {
+  color: var(--ink);
+}
+
+.optionSelected {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+
+@media (hover: hover) {
+  .outlined:hover {
+    background: var(--paper-subtle);
+  }
+
+  .option:hover {
+    background: var(--paper-subtle);
+  }
+}

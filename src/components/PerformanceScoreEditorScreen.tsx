@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, Crop, Layers3, Maximize2, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, Layers3, Maximize2, Play, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { deletePerformanceScore, getPerformanceScore, getSongBundle, savePerformanceScore } from '../db'
 import type { CropRect, PerformanceScoreItem, PerformanceScoreRecord, ScorePageRecord, SongBundle } from '../types'
 import { formatDuration } from '../utils/format'
@@ -250,25 +250,17 @@ export default function PerformanceScoreEditorScreen({ songId, onBack, onPlay }:
   return (
     <main id="main-content" className={styles.page}>
       <header className={styles.topBar}>
-        <button type="button" className={styles.backButton} onClick={onBack}><ArrowLeft size={19} />演奏准备</button>
+        <button type="button" className={styles.backButton} onClick={onBack}><ArrowLeft size={18} />演奏准备</button>
         <div className={styles.topTitle}><span>{bundle.song.title}</span><small>单向连续谱</small></div>
-        <button type="button" className={styles.saveTopButton} onClick={() => void save()} disabled={saving}>
-          {saved ? <Check size={17} /> : <Save size={17} />}{saved ? '已保存' : '保存'}
+        <button type="button" className={styles.saveTopButton} onClick={() => void save()} disabled={saving || items.length === 0}>
+          {saved ? <Check size={16} /> : <Save size={16} />}{saved ? '已保存' : '保存'}
         </button>
       </header>
-
-      <div className={styles.editorContext}>
-        <h1>展开单向演奏路线</h1>
-        <p>一键按原页铺开再复制反复页，或上下横切局部段落；演奏时只往前走，不再往回翻。原谱不会被修改。</p>
-      </div>
 
       <div className={styles.workspace}>
         <section className={styles.sourcePanel} aria-labelledby="source-title">
           <div className={styles.panelHeading}>
-            <div>
-              <p>原谱 · 第 {activePageIndex + 1} 页</p>
-              <h2 id="source-title">{cropMode === 'band' ? '上下横切或整页加入' : '自由框选片段'}</h2>
-            </div>
+            <h2 id="source-title">原谱 · 第 {activePageIndex + 1} 页</h2>
             <div className={styles.cropModeToggle} role="group" aria-label="选择方式">
               <button
                 type="button"
@@ -298,7 +290,7 @@ export default function PerformanceScoreEditorScreen({ songId, onBack, onPlay }:
                 className={page.id === activePage.id ? styles.pageTabActive : styles.pageTab}
                 onClick={() => choosePage(page)}
               >
-                <BlobImage blob={page.blob} alt="" className={styles.pageTabImage} />
+                <BlobImage blob={page.blob} alt="" className={styles.pageTabImage} paperInk={Boolean(bundle.song.paperInk)} />
                 <span>{index + 1}</span>
               </button>
             ))}
@@ -313,7 +305,7 @@ export default function PerformanceScoreEditorScreen({ songId, onBack, onPlay }:
               onPointerUp={endSelection}
               onPointerCancel={endSelection}
             >
-              <BlobImage blob={activePage.blob} alt={`${bundle.song.title} 原谱`} className={styles.sourceImage} loading="eager" />
+              <BlobImage blob={activePage.blob} alt={`${bundle.song.title} 原谱`} className={styles.sourceImage} loading="eager" paperInk={Boolean(bundle.song.paperInk)} />
               <div
                 className={styles.selectionBox}
                 style={{
@@ -323,31 +315,26 @@ export default function PerformanceScoreEditorScreen({ songId, onBack, onPlay }:
                   height: `${selection.height * 100}%`,
                 }}
               >
-                <span>{editingItemId ? '正在调整' : selectionIsFullPage ? '整页' : '选中段落'}</span>
+                <span>{editingItemId ? '调整中' : selectionIsFullPage ? '整页' : '已选段落'}</span>
               </div>
             </div>
           </div>
 
           <div className={styles.selectionActions}>
-            <p>
-              <Crop size={16} aria-hidden="true" />
-              {cropMode === 'band'
-                ? '在谱面上上下滑动切出局部段落，需要整页时直接加入。'
-                : '在谱面上拖动框选区域，需要整页时点右侧恢复整页。'}
-            </p>
+            <p>{cropMode === 'band' ? '上下拖动切出段落，整页可直接加入' : '拖动框选区域，整页可直接加入'}</p>
             <div className={styles.selectionButtons}>
               {!selectionIsFullPage ? (
                 <button type="button" className={styles.secondaryActionButton} onClick={() => setSelection(FULL_PAGE)}>
-                  <Maximize2 size={16} />选整页
+                  <Maximize2 size={15} />选整页
                 </button>
               ) : null}
               {editingItemId ? (
                 <button type="button" className={styles.secondaryActionButton} onClick={() => { setEditingItemId(undefined); setSelection(FULL_PAGE) }}>
-                  取消调整
+                  取消
                 </button>
               ) : null}
               <button type="button" className={styles.addButton} onClick={commitSelection}>
-                {editingItemId ? <Check size={17} /> : <Plus size={17} />}
+                {editingItemId ? <Check size={16} /> : <Plus size={16} />}
                 {editingItemId ? '更新片段' : selectionIsFullPage ? `加入第 ${activePageIndex + 1} 页` : '加入这段'}
               </button>
             </div>
@@ -356,7 +343,7 @@ export default function PerformanceScoreEditorScreen({ songId, onBack, onPlay }:
 
         <aside className={styles.timelinePanel} aria-labelledby="timeline-title">
           <div className={styles.panelHeading}>
-            <div><p>连续谱</p><h2 id="timeline-title">演奏顺序</h2></div>
+            <h2 id="timeline-title">演奏顺序</h2>
             <div className={styles.timelineMeta}>
               <span>{items.length} 段</span>
               {items.length > 0 ? (
@@ -369,10 +356,9 @@ export default function PerformanceScoreEditorScreen({ songId, onBack, onPlay }:
 
           {items.length === 0 ? (
             <div className={styles.emptyTimeline}>
-              <strong>10 秒展开单向路线</strong>
-              <p>先按原谱页序全部铺开，再点击上方页码把反复页追加到后面即可。</p>
+              <p>先按原页铺开，再从左侧选反复页追加即可。</p>
               <button type="button" className={styles.quickFillButton} onClick={fillAllPagesInOrder}>
-                <Layers3 size={18} aria-hidden="true" />按原页序铺开全部 {bundle.pages.length} 页
+                <Layers3 size={16} aria-hidden="true" />按原页序铺开全部 {bundle.pages.length} 页
               </button>
             </div>
           ) : (
@@ -383,7 +369,7 @@ export default function PerformanceScoreEditorScreen({ songId, onBack, onPlay }:
                 return (
                   <li key={item.id} className={editingItemId === item.id ? styles.timelineItemEditing : ''}>
                     <button type="button" className={styles.clipPreview} onClick={() => editItem(item)} aria-label={`调整${item.label}`}>
-                      <CroppedBlobImage blob={page.blob} sourceWidth={page.width} sourceHeight={page.height} rect={item.rect} alt="" />
+                      <CroppedBlobImage blob={page.blob} sourceWidth={page.width} sourceHeight={page.height} rect={item.rect} alt="" paperInk={Boolean(bundle.song.paperInk)} />
                     </button>
                     <div className={styles.clipDetails}>
                       <span>

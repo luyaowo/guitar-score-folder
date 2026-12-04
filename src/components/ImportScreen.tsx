@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowUp, FileImage, FileText, GripVertical, LoaderCircle, Music2, RotateCw, Trash2, Upload } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, GripVertical, LoaderCircle, Music2, RotateCw, Trash2, Upload } from 'lucide-react'
 import { getSongBundle, saveSongBundle } from '../db'
 import type { AudioTrackRecord, ScorePageRecord, SongRecord } from '../types'
 import { importScoreFiles, rotatePageClockwise } from '../utils/fileImport'
 import { CAPO_FRETS, formatDuration, GUITAR_KEYS, titleFromFileName } from '../utils/format'
 import BlobImage from './BlobImage'
+import PaperSelect from './PaperSelect'
 import styles from './ImportScreen.module.css'
 
 interface ImportScreenProps {
@@ -41,6 +42,7 @@ export default function ImportScreen({ songId, onCancel, onSaved }: ImportScreen
   const [capo, setCapo] = useState(0)
   const [keySignature, setKeySignature] = useState('')
   const [practicing, setPracticing] = useState(false)
+  const [paperInk, setPaperInk] = useState(false)
   const [pages, setPages] = useState<ScorePageRecord[]>([])
   const [audioTrack, setAudioTrack] = useState<AudioTrackRecord>()
   const [existingSong, setExistingSong] = useState<SongRecord>()
@@ -65,6 +67,7 @@ export default function ImportScreen({ songId, onCancel, onSaved }: ImportScreen
       setCapo(bundle.song.capo ?? 0)
       setKeySignature(bundle.song.keySignature ?? '')
       setPracticing(Boolean(bundle.song.practicing))
+      setPaperInk(Boolean(bundle.song.paperInk))
       setPages(bundle.pages)
       setAudioTrack(bundle.audio)
       setLoading(false)
@@ -176,6 +179,7 @@ export default function ImportScreen({ songId, onCancel, onSaved }: ImportScreen
       capo: capo > 0 ? capo : undefined,
       keySignature: keySignature || undefined,
       practicing: practicing || undefined,
+      paperInk: paperInk || undefined,
     }
     try {
       await saveSongBundle({
@@ -190,29 +194,25 @@ export default function ImportScreen({ songId, onCancel, onSaved }: ImportScreen
     }
   }
 
+  const canSave = pages.length > 0 && title.trim().length > 0 && !saving && !processingMessage
+
   return (
     <main id="main-content" className={styles.page}>
       <header className={styles.topBar}>
         <button type="button" className={styles.backButton} onClick={onCancel}>
-          <ArrowLeft size={19} aria-hidden="true" />返回
+          <ArrowLeft size={18} aria-hidden="true" />返回
         </button>
-        <div><span>{songId ? '编辑谱子' : '导入旧谱'}</span><small>所有文件只保存在这台设备</small></div>
-        <button type="button" className={styles.saveButton} onClick={() => void handleSave()} disabled={saving || Boolean(processingMessage)}>
-          {saving ? '正在保存…' : '保存谱子'}
+        <h1>{songId ? '整理谱页' : '导入乐谱'}</h1>
+        <button type="button" className={styles.saveButton} onClick={() => void handleSave()} disabled={!canSave}>
+          {saving ? '保存中…' : '保存'}
         </button>
       </header>
 
       <div className={styles.content}>
-        <section className={styles.intro}>
-          <p className={styles.eyebrow}>本地谱夹</p>
-          <h1>{songId ? '重新整理这首谱' : '导入一份旧谱'}</h1>
-          <p>把图片或 PDF 放进来，剩下的信息可以慢慢补。</p>
-        </section>
-
-        <div className={`${styles.entryLayout} ${pages.length > 0 ? styles.entryLayoutFilled : ''}`}>
+        <div className={styles.entryLayout}>
           <section className={styles.importSection} aria-labelledby="pages-title">
             <div className={styles.sectionHeading}>
-              <div><h2 id="pages-title">{pages.length > 0 ? '谱页' : '先选择谱子'}</h2><p>{pages.length > 0 ? '拖动或使用箭头调整演奏顺序' : '支持图片谱和多页 PDF'}</p></div>
+              <h2 id="pages-title">谱页</h2>
               <span>{pages.length} / 20 页</span>
             </div>
 
@@ -227,15 +227,14 @@ export default function ImportScreen({ songId, onCancel, onSaved }: ImportScreen
 
             {pages.length === 0 && !loading ? (
               <button className={styles.dropZone} type="button" onClick={() => fileInputRef.current?.click()}>
-                <span className={styles.uploadMark}><Upload size={24} aria-hidden="true" /></span>
+                <Upload size={22} aria-hidden="true" />
                 <strong>选择图片或 PDF</strong>
-                <span>JPG、PNG、WebP 或 PDF，单次不超过 50 MB</span>
-                <span className={styles.fileTypes}><FileImage size={16} />图片谱 <FileText size={16} />多页 PDF</span>
+                <span>JPG · PNG · WebP · PDF</span>
               </button>
             ) : null}
 
-            {loading ? <p className={styles.status}><LoaderCircle size={17} className={styles.spinner} />正在读取谱子…</p> : null}
-            {processingMessage ? <p className={styles.status}><LoaderCircle size={17} className={styles.spinner} />{processingMessage}</p> : null}
+            {loading ? <p className={styles.status}><LoaderCircle size={16} className={styles.spinner} />正在读取谱子…</p> : null}
+            {processingMessage ? <p className={styles.status}><LoaderCircle size={16} className={styles.spinner} />{processingMessage}</p> : null}
             {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
             {pages.length > 0 ? (
@@ -252,69 +251,80 @@ export default function ImportScreen({ songId, onCancel, onSaved }: ImportScreen
                       dragIndexRef.current = null
                     }}
                   >
-                    <GripVertical className={styles.grip} size={20} aria-hidden="true" />
-                    <div className={styles.previewFrame}><BlobImage blob={page.blob} alt={`第 ${index + 1} 页预览`} className={styles.preview} /></div>
+                    <GripVertical className={styles.grip} size={18} aria-hidden="true" />
+                    <div className={styles.previewFrame}><BlobImage blob={page.blob} alt={`第 ${index + 1} 页预览`} className={styles.preview} paperInk={paperInk} /></div>
                     <div className={styles.pageCopy}>
                       <strong>第 {index + 1} 页</strong>
                       <span>{page.fileName}</span>
-                      <small>{page.width} × {page.height}</small>
                     </div>
                     <div className={styles.pageActions}>
-                      <button type="button" onClick={() => movePage(index, index - 1)} disabled={index === 0} aria-label={`第 ${index + 1} 页上移`}><ArrowUp size={17} /></button>
-                      <button type="button" onClick={() => movePage(index, index + 1)} disabled={index === pages.length - 1} aria-label={`第 ${index + 1} 页下移`}><ArrowDown size={17} /></button>
-                      <button type="button" onClick={() => void handleRotate(index)} aria-label={`旋转第 ${index + 1} 页`}><RotateCw size={17} /></button>
-                      <button type="button" onClick={() => setPages((current) => current.filter((_, pageIndex) => pageIndex !== index))} aria-label={`删除第 ${index + 1} 页`}><Trash2 size={17} /></button>
+                      <button type="button" onClick={() => movePage(index, index - 1)} disabled={index === 0} aria-label={`第 ${index + 1} 页上移`}><ArrowUp size={16} /></button>
+                      <button type="button" onClick={() => movePage(index, index + 1)} disabled={index === pages.length - 1} aria-label={`第 ${index + 1} 页下移`}><ArrowDown size={16} /></button>
+                      <button type="button" onClick={() => void handleRotate(index)} aria-label={`旋转第 ${index + 1} 页`}><RotateCw size={16} /></button>
+                      <button type="button" onClick={() => setPages((current) => current.filter((_, pageIndex) => pageIndex !== index))} aria-label={`删除第 ${index + 1} 页`}><Trash2 size={16} /></button>
                     </div>
                   </article>
                 ))}
                 <button className={styles.addMoreButton} type="button" onClick={() => fileInputRef.current?.click()} disabled={pages.length >= 20 || Boolean(processingMessage)}>
-                  <Upload size={18} aria-hidden="true" />继续添加谱页
+                  <Upload size={16} aria-hidden="true" />继续添加谱页
                 </button>
               </div>
             ) : null}
           </section>
 
-          <aside className={styles.metadataPanel} aria-label="谱子补充信息">
+          <aside className={styles.metadataPanel} aria-label="谱子信息">
             <section className={styles.details} aria-labelledby="details-title">
-              <h2 id="details-title">谱子信息</h2>
-              <label>
+              <h2 id="details-title">曲目信息</h2>
+              <label className={styles.field}>
                 <span>歌名</span>
-                <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例如：斑马，斑马" maxLength={80} />
+                <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="如：可不可以" maxLength={80} />
               </label>
-              <label>
-                <span>歌手 <small>选填</small></span>
-                <input value={artist} onChange={(event) => setArtist(event.target.value)} placeholder="例如：宋冬野" maxLength={80} />
+              <label className={styles.field}>
+                <span>歌手</span>
+                <input value={artist} onChange={(event) => setArtist(event.target.value)} placeholder="选填" maxLength={80} />
               </label>
               <div className={styles.guitarMetaRow}>
-                <label>
-                  <span>变调夹 <small>选填</small></span>
-                  <select value={capo} onChange={(event) => setCapo(Number(event.target.value))}>
-                    {CAPO_FRETS.map((fret) => (
-                      <option key={fret} value={fret}>{fret === 0 ? '不夹变调夹' : `Capo ${fret}（${fret} 品）`}</option>
-                    ))}
-                  </select>
+                <div className={styles.field}>
+                  <span>变调夹</span>
+                  <PaperSelect
+                    variant="underline"
+                    ariaLabel="选择变调夹品位"
+                    value={String(capo)}
+                    onChange={(next) => setCapo(Number(next))}
+                    options={CAPO_FRETS.map((fret) => ({
+                      value: String(fret),
+                      label: fret === 0 ? '不夹' : `Capo ${fret}`,
+                    }))}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <span>调式</span>
+                  <PaperSelect
+                    variant="underline"
+                    ariaLabel="选择调式"
+                    value={keySignature}
+                    onChange={setKeySignature}
+                    options={[
+                      { value: '', label: '未标注' },
+                      ...GUITAR_KEYS.map((key) => ({ value: key, label: `${key} 调` })),
+                    ]}
+                  />
+                </div>
+              </div>
+              <div className={styles.toggleGroup}>
+                <label className={styles.practiceToggle}>
+                  <input type="checkbox" checked={practicing} onChange={(event) => setPracticing(event.target.checked)} />
+                  <span>加入「正在练」</span>
                 </label>
-                <label>
-                  <span>调式 <small>选填</small></span>
-                  <select value={keySignature} onChange={(event) => setKeySignature(event.target.value)}>
-                    <option value="">未标注</option>
-                    {GUITAR_KEYS.map((key) => (
-                      <option key={key} value={key}>{key} 调</option>
-                    ))}
-                  </select>
+                <label className={styles.practiceToggle}>
+                  <input type="checkbox" checked={paperInk} onChange={(event) => setPaperInk(event.target.checked)} />
+                  <span>开启「纸墨精印」（暖纸底 · 淡化水印）</span>
                 </label>
               </div>
-              <label className={styles.practiceToggle}>
-                <input type="checkbox" checked={practicing} onChange={(event) => setPracticing(event.target.checked)} />
-                <span>加入「正在练」，在谱库置顶筛选</span>
-              </label>
             </section>
 
             <section className={styles.audioSection} aria-labelledby="audio-title">
-              <div>
-                <h2 id="audio-title">参考歌曲 <small>选填</small></h2>
-                <p>用于自动滚动和对齐演唱顺序</p>
-              </div>
+              <h2 id="audio-title">参考音频</h2>
               <input
                 ref={audioInputRef}
                 className={styles.fileInput}
@@ -324,13 +334,13 @@ export default function ImportScreen({ songId, onCancel, onSaved }: ImportScreen
               />
               {audioTrack ? (
                 <div className={styles.audioFile}>
-                  <span><Music2 size={20} aria-hidden="true" /></span>
+                  <Music2 size={17} aria-hidden="true" />
                   <div><strong>{audioTrack.fileName}</strong><small>{formatDuration(audioTrack.durationSec)}</small></div>
-                  <button type="button" onClick={() => setAudioTrack(undefined)} aria-label="删除参考音频"><Trash2 size={18} /></button>
+                  <button type="button" onClick={() => setAudioTrack(undefined)} aria-label="删除参考音频"><Trash2 size={16} /></button>
                 </div>
               ) : (
                 <button className={styles.audioButton} type="button" onClick={() => audioInputRef.current?.click()}>
-                  <Music2 size={18} aria-hidden="true" />添加音频
+                  <Music2 size={16} aria-hidden="true" />添加音频（选填）
                 </button>
               )}
             </section>

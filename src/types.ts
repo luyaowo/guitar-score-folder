@@ -12,6 +12,7 @@ export interface SongRecord {
   capo?: number
   keySignature?: string
   practicing?: boolean
+  paperInk?: boolean
 }
 
 export interface ScorePageRecord {

@@ -98,13 +98,16 @@
 
 .playerHeader {
   position: absolute;
-  top: max(var(--space-4), env(safe-area-inset-top));
-  left: max(var(--space-4), env(safe-area-inset-left));
-  right: max(var(--space-4), env(safe-area-inset-right));
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 30;
   display: grid;
   grid-template-columns: var(--touch-target) 1fr var(--touch-target);
   align-items: center;
+  padding: max(var(--space-2), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left));
+  background: rgba(26, 25, 22, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   transition: opacity 180ms var(--ease-out);
 }
 
@@ -114,9 +117,9 @@
   height: var(--touch-target);
   place-items: center;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   color: var(--player-control-ink);
-  background: var(--player-control-bg);
+  background: transparent;
   cursor: pointer;
   transition: background-color 140ms var(--ease-out);
 }
@@ -124,7 +127,6 @@
 .playerHeader > div {
   min-width: 0;
   text-align: center;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 .playerHeader strong,
@@ -134,8 +136,9 @@
 
 .playerHeader strong {
   overflow: hidden;
-  font-size: var(--type-group);
-  line-height: var(--line-group);
+  color: var(--player-ink);
+  font-size: var(--type-body);
+  line-height: var(--line-body);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;

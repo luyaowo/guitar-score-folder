@@ -15,11 +15,30 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: PageMime, quality?: numbe
   })
 }
 
+async function loadOrientedImage(blob: Blob): Promise<HTMLImageElement> {
+  const url = URL.createObjectURL(blob)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image()
+      element.onload = () => resolve(element)
+      element.onerror = () => reject(new Error('图片读取失败'))
+      element.src = url
+    })
+    if (typeof img.decode === 'function') {
+      await img.decode().catch(() => undefined)
+    }
+    return img
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 async function getImageDimensions(blob: Blob): Promise<{ width: number; height: number }> {
-  const bitmap = await createImageBitmap(blob)
-  const dimensions = { width: bitmap.width, height: bitmap.height }
-  bitmap.close()
-  return dimensions
+  const img = await loadOrientedImage(blob)
+  return {
+    width: img.naturalWidth || img.width,
+    height: img.naturalHeight || img.height,
+  }
 }
 
 async function importImage(file: File): Promise<ImportedPage> {
@@ -102,16 +121,17 @@ export async function importScoreFiles(
 }
 
 export async function rotatePageClockwise(page: ScorePageRecord): Promise<ScorePageRecord> {
-  const bitmap = await createImageBitmap(page.blob)
+  const img = await loadOrientedImage(page.blob)
+  const srcWidth = img.naturalWidth || img.width
+  const srcHeight = img.naturalHeight || img.height
   const canvas = document.createElement('canvas')
-  canvas.width = bitmap.height
-  canvas.height = bitmap.width
+  canvas.width = srcHeight
+  canvas.height = srcWidth
   const context = canvas.getContext('2d')
   if (!context) throw new Error('当前设备无法旋转图片')
   context.translate(canvas.width, 0)
   context.rotate(Math.PI / 2)
-  context.drawImage(bitmap, 0, 0)
-  bitmap.close()
+  context.drawImage(img, 0, 0, srcWidth, srcHeight)
   const blob = await canvasToBlob(canvas, page.mimeType, page.mimeType === 'image/jpeg' ? 0.94 : undefined)
   return {
     ...page,

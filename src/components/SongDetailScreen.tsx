@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Bookmark, Check, ChevronDown, ChevronUp, Clock3, Edit3, Gauge, Guitar, Layers3, LockKeyhole, Minus, Music2, Play, Plus, Save, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowLeft, Bookmark, Check, ChevronDown, ChevronUp, Clock3, Edit3, Gauge, Guitar, Minus, Music2, Play, Plus, Save, SlidersHorizontal, X } from 'lucide-react'
 import { CHORDS, CHORD_MAP } from '../chords'
 import { deletePerformanceScore, getPerformanceScore, getSongBundle, savePerformanceScore, updatePages, updateSong } from '../db'
 import type { PerformanceScoreRecord, ScorePageRecord, SongBundle } from '../types'
 import { CAPO_FRETS, formatCapo, formatDuration, formatKeySignature, GUITAR_KEYS } from '../utils/format'
 import BlobImage from './BlobImage'
 import ChordDiagram from './ChordDiagram'
+import PaperSelect from './PaperSelect'
 import styles from './SongDetailScreen.module.css'
 
 interface SongDetailScreenProps {
@@ -92,6 +93,17 @@ export default function SongDetailScreen({ songId, onBack, onEdit, onArrange, on
     await updateSong(nextSong).catch(() => undefined)
   }
 
+  const togglePaperInk = async () => {
+    if (!bundle) return
+    const nextSong = {
+      ...bundle.song,
+      paperInk: !bundle.song.paperInk || undefined,
+      updatedAt: Date.now(),
+    }
+    setBundle({ ...bundle, song: nextSong })
+    await updateSong(nextSong).catch(() => undefined)
+  }
+
   const saveChanges = async (): Promise<boolean> => {
     if (!bundle) return false
     setSaving(true)
@@ -157,10 +169,9 @@ export default function SongDetailScreen({ songId, onBack, onEdit, onArrange, on
       <div className={styles.layout}>
         <aside className={styles.previewColumn}>
           <div className={styles.previewPaper}>
-            <BlobImage blob={bundle.pages[0]?.blob} alt={`${bundle.song.title} 首页面`} className={styles.previewImage} loading="eager" />
+            <BlobImage blob={bundle.pages[0]?.blob} alt={`${bundle.song.title} 首页面`} className={styles.previewImage} loading="eager" paperInk={Boolean(bundle.song.paperInk)} />
             <span>{bundle.pages.length} 页</span>
           </div>
-          <div className={styles.localNote}><LockKeyhole size={15} /><span>谱子只保存在这台设备</span></div>
         </aside>
 
         <div className={styles.mainColumn}>
@@ -173,48 +184,66 @@ export default function SongDetailScreen({ songId, onBack, onEdit, onArrange, on
                 onClick={() => void togglePracticing()}
                 aria-pressed={Boolean(bundle.song.practicing)}
               >
-                <Bookmark size={16} fill={bundle.song.practicing ? 'currentColor' : 'none'} aria-hidden="true" />
+                <Bookmark size={15} fill={bundle.song.practicing ? 'currentColor' : 'none'} aria-hidden="true" />
                 {bundle.song.practicing ? '正在练' : '加入正在练'}
               </button>
             </div>
-            <p>{bundle.song.artist || '未填写歌手'}</p>
+            {bundle.song.artist ? <p>{bundle.song.artist}</p> : null}
             <div className={styles.songFacts}>
               {bundle.song.capo ? <span className={styles.guitarTag}>{formatCapo(bundle.song.capo)}</span> : null}
               {bundle.song.keySignature ? <span className={styles.guitarTag}>{formatKeySignature(bundle.song.keySignature)}</span> : null}
-              <span><Clock3 size={16} />{formatDuration(totalDuration)}</span>
+              <span><Clock3 size={15} />{formatDuration(totalDuration)}</span>
               <span>{performanceScore ? `${performanceScore.items.length} 段连续谱` : `${bundle.pages.length} 页原谱`}</span>
-              {bundle.audio ? <span><Music2 size={16} />已连接参考歌曲</span> : null}
+              {bundle.audio ? <span><Music2 size={15} />已添参考音频</span> : null}
             </div>
             <div className={styles.heroActions}>
               <button type="button" className={styles.playButton} onClick={() => void handlePlay()} disabled={saving}>
-                <Play size={20} fill="currentColor" />开始演奏
+                <Play size={18} fill="currentColor" />开始演奏
               </button>
               <button type="button" className={styles.settingsButton} onClick={() => setSettingsOpen(true)}>
-                <SlidersHorizontal size={19} />演奏设置
+                <SlidersHorizontal size={17} />演奏设置
               </button>
             </div>
           </section>
 
           <section className={`${styles.settingSection} ${styles.linearScoreSection}`} aria-labelledby="linear-score-title">
             <div className={styles.sectionTitle}>
-              <span className={styles.sectionIcon}><Layers3 size={20} /></span>
-              <div><p className={styles.eyebrow}>演奏路线</p><h2 id="linear-score-title">单向连续谱</h2></div>
+              <h2 id="linear-score-title">单向连续谱</h2>
             </div>
             <div className={styles.linearScoreCard}>
               <div>
-                <strong>{performanceScore ? `已按演奏顺序排好 ${performanceScore.items.length} 段` : '按原谱顺序演奏'}</strong>
+                <strong>{performanceScore ? `已排好 ${performanceScore.items.length} 段` : '按原谱顺序'}</strong>
                 <p>{performanceScore
-                  ? '反复和跨页跳转已展平，支持半屏步进、蓝牙脚踏板或自动滚动。'
-                  : '有跨页反复（如第 3 页跳回第 1 页）时，可 10 秒展开成单向谱。'}</p>
+                  ? '反复已展开，演奏时只往前步进。'
+                  : '有跨页反复时，可展开成只往前走的谱。'}</p>
               </div>
               <div className={styles.linearScoreActions}>
-                <button type="button" onClick={onArrange}>{performanceScore ? '编辑路线' : '展开连续谱'}</button>
+                <button type="button" onClick={onArrange}>{performanceScore ? '编辑路线' : '展开路线'}</button>
                 {performanceScore ? (
                   <button type="button" className={styles.resetRouteButton} onClick={() => void handleResetRoute()} disabled={saving}>
                     恢复原谱
                   </button>
                 ) : null}
               </div>
+            </div>
+          </section>
+
+          <section className={styles.paperInkSection} aria-labelledby="paper-ink-title">
+            <div className={styles.paperInkRow}>
+              <div>
+                <h2 id="paper-ink-title">纸墨精印</h2>
+                <p>暖纸底色 · 淡化浅灰水印 · 加深墨线，不修改原图。</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(bundle.song.paperInk)}
+                className={`${styles.switchControl} ${bundle.song.paperInk ? styles.switchControlOn : ''}`}
+                onClick={() => void togglePaperInk()}
+                aria-label="切换纸墨精印"
+              >
+                <span className={styles.switchThumb} />
+              </button>
             </div>
           </section>
 
@@ -233,37 +262,39 @@ export default function SongDetailScreen({ songId, onBack, onEdit, onArrange, on
               <div><p className={styles.eyebrow}>吉他标注</p><h2 id="guitar-meta-title">变调夹与调式</h2></div>
             </div>
             <div className={styles.metaSelectGrid}>
-              <label>
+              <div className={styles.metaSelectField}>
                 <span>变调夹</span>
-                <select
-                  value={bundle.song.capo ?? 0}
-                  onChange={(event) => {
-                    const value = Number(event.target.value)
+                <PaperSelect
+                  variant="outlined"
+                  ariaLabel="选择变调夹品位"
+                  value={String(bundle.song.capo ?? 0)}
+                  onChange={(next) => {
+                    const value = Number(next)
                     setBundle({ ...bundle, song: { ...bundle.song, capo: value > 0 ? value : undefined } })
                     setSaved(false)
                   }}
-                >
-                  {CAPO_FRETS.map((fret) => (
-                    <option key={fret} value={fret}>{fret === 0 ? '不夹变调夹' : `Capo ${fret}（${fret} 品）`}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
+                  options={CAPO_FRETS.map((fret) => ({
+                    value: String(fret),
+                    label: fret === 0 ? '不夹变调夹' : `Capo ${fret}（${fret} 品）`,
+                  }))}
+                />
+              </div>
+              <div className={styles.metaSelectField}>
                 <span>调式</span>
-                <select
+                <PaperSelect
+                  variant="outlined"
+                  ariaLabel="选择调式"
                   value={bundle.song.keySignature ?? ''}
-                  onChange={(event) => {
-                    const value = event.target.value
+                  onChange={(value) => {
                     setBundle({ ...bundle, song: { ...bundle.song, keySignature: value || undefined } })
                     setSaved(false)
                   }}
-                >
-                  <option value="">未标注</option>
-                  {GUITAR_KEYS.map((key) => (
-                    <option key={key} value={key}>{key} 调</option>
-                  ))}
-                </select>
-              </label>
+                  options={[
+                    { value: '', label: '未标注' },
+                    ...GUITAR_KEYS.map((key) => ({ value: key, label: `${key} 调` })),
+                  ]}
+                />
+              </div>
             </div>
           </section>
 
@@ -306,7 +337,7 @@ export default function SongDetailScreen({ songId, onBack, onEdit, onArrange, on
             ) : <div className={styles.pageTimingList}>
               {bundle.pages.map((page, index) => (
                 <div key={page.id} className={styles.pageTimingRow}>
-                  <div className={styles.miniThumb}><BlobImage blob={page.blob} alt="" className={styles.miniThumbImage} /></div>
+                  <div className={styles.miniThumb}><BlobImage blob={page.blob} alt="" className={styles.miniThumbImage} paperInk={Boolean(bundle.song.paperInk)} /></div>
                   <div><strong>第 {index + 1} 页</strong><span>需要停留多久</span></div>
                   <div className={styles.stepper}>
                     <button type="button" onClick={() => adjustPage(page.id, -15)} aria-label={`第 ${index + 1} 页减少 15 秒`}><Minus size={16} /></button>
@@ -369,7 +400,7 @@ export default function SongDetailScreen({ songId, onBack, onEdit, onArrange, on
                 ) : null}
               </div>
             ) : (
-              <p className={styles.chordHint}>这里不做自动识别。先手动选一次，避免错误指法打断练习。</p>
+              <p className={styles.chordHint}>点选本曲常用和弦，演奏时可随时查阅指法。</p>
             )}
           </section>
 

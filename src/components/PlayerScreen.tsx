@@ -503,11 +503,12 @@ export default function PlayerScreen({ songId, onBack }: PlayerScreenProps) {
                   alt={`${bundle.song.title} ${item.label}`}
                   className={styles.scoreCrop}
                   loading={index < 3 ? 'eager' : 'lazy'}
+                  paperInk={Boolean(bundle.song.paperInk)}
                 />
               ) : (
                 <>
                   <div className={styles.pageNumber}>{index + 1}</div>
-                  <BlobImage blob={item.page.blob} alt={`${bundle.song.title} 第 ${index + 1} 页`} className={styles.scoreImage} loading={index < 2 ? 'eager' : 'lazy'} />
+                  <BlobImage blob={item.page.blob} alt={`${bundle.song.title} 第 ${index + 1} 页`} className={styles.scoreImage} loading={index < 2 ? 'eager' : 'lazy'} paperInk={Boolean(bundle.song.paperInk)} />
                 </>
               )}
             </article>

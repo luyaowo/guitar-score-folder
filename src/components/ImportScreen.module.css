@@ -1,11 +1,11 @@
-/* ImportScreen —— 从 1087 行历史层彻底重写，对齐「且记」v1.8 纸墨体系
- * 零卡片浮影、1px 细墨线分区、6 档配对字号、8 档 4px 间距。 */
+/* ImportScreen —— 去 SaaS 模板化（无虚线大框、无嵌套圆角卡片、无双层标题）
+ * 修复：变调夹与调式垂直齐平、加入「正在练」复选框同行居中。 */
 
 .page {
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--paper);
-  padding-bottom: 64px;
+  padding-bottom: 56px;
 }
 
 .topBar {
@@ -15,29 +15,19 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: 60px;
-  padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-6) var(--space-2);
+  min-height: 56px;
+  padding: max(var(--space-2), env(safe-area-inset-top)) max(var(--space-5), calc((100% - 944px) / 2)) var(--space-2);
   background: var(--paper);
   border-bottom: 1px solid var(--line-soft);
 }
 
-.topBar > div {
+.topBar h1 {
   justify-self: center;
-  text-align: center;
-}
-
-.topBar span {
-  display: block;
-  font-size: var(--type-body);
-  line-height: var(--line-body);
+  margin: 0;
+  font-size: var(--type-group);
+  line-height: var(--line-group);
+  font-weight: 500;
   color: var(--ink);
-}
-
-.topBar small {
-  display: block;
-  color: var(--ink-muted);
-  font-size: var(--type-meta);
-  line-height: var(--line-meta);
 }
 
 .backButton,
@@ -46,7 +36,7 @@
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
-  min-height: var(--touch-target);
+  min-height: 40px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-control);
   cursor: pointer;
@@ -58,7 +48,7 @@
 
 .backButton {
   justify-self: start;
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);
   border: 0;
   color: var(--ink-soft);
   background: transparent;
@@ -72,43 +62,15 @@
 }
 
 .content {
-  width: min(100% - 48px, 1060px);
+  width: min(100%, 1040px);
   margin: 0 auto;
-  padding-top: var(--space-7);
-}
-
-.intro {
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--line);
-}
-
-.eyebrow {
-  display: none;
-}
-
-.intro h1 {
-  margin: 0;
-  font-size: var(--type-display);
-  line-height: var(--line-display);
-  font-weight: 500;
-}
-
-.intro > p:last-child {
-  margin: var(--space-1) 0 0;
-  color: var(--ink-muted);
-  font-size: var(--type-control);
-  line-height: var(--line-control);
+  padding: var(--space-7) clamp(var(--space-5), 4vw, 48px) 0;
 }
 
 .entryLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 380px);
-  gap: var(--space-8);
-  align-items: start;
-  padding-top: var(--space-6);
-}
-
-.entryLayoutFilled {
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 340px);
+  gap: clamp(var(--space-7), 5vw, 56px);
   align-items: start;
 }
 
@@ -132,36 +94,29 @@
   font-weight: 500;
 }
 
-.sectionHeading p {
-  margin: 2px 0 0;
-  color: var(--ink-muted);
-  font-size: var(--type-meta);
-  line-height: var(--line-meta);
-}
-
 .sectionHeading > span {
   color: var(--ink-muted);
   font-size: var(--type-meta);
   line-height: var(--line-meta);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .fileInput {
   display: none;
 }
 
+/* 干净的纸面点击区：无虚线框、无图标方块底 */
 .dropZone {
   display: grid;
   width: 100%;
-  min-height: 240px;
-  margin-top: var(--space-4);
+  min-height: 220px;
+  margin-top: var(--space-5);
   padding: var(--space-8) var(--space-6);
   place-items: center;
   align-content: center;
   gap: var(--space-2);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-group);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: var(--paper-bright);
   color: var(--ink);
   cursor: pointer;
@@ -169,14 +124,8 @@
   transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
 }
 
-.uploadMark {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
+.dropZone svg {
   color: var(--accent);
-  background: var(--accent-wash);
-  border-radius: var(--radius-control);
   margin-bottom: var(--space-1);
 }
 
@@ -192,14 +141,6 @@
   line-height: var(--line-meta);
 }
 
-.fileTypes {
-  display: inline-flex;
-  gap: var(--space-3);
-  align-items: center;
-  margin-top: var(--space-2);
-  color: var(--ink-soft);
-}
-
 .status {
   display: flex;
   gap: var(--space-2);
@@ -207,7 +148,6 @@
   margin: var(--space-4) 0 0;
   color: var(--ink-muted);
   font-size: var(--type-control);
-  line-height: var(--line-control);
 }
 
 .spinner {
@@ -224,17 +164,15 @@
   margin: var(--space-4) 0 0;
   color: var(--danger);
   font-size: var(--type-control);
-  line-height: var(--line-control);
 }
 
-/* 谱页列表：直接落在纸面上，单行底线分隔（对齐且记任务行） */
 .pageList {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .pageRow {
   display: grid;
-  grid-template-columns: 20px 52px minmax(0, 1fr) auto;
+  grid-template-columns: 18px 48px minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-3) 0;
@@ -247,8 +185,8 @@
 }
 
 .previewFrame {
-  width: 52px;
-  height: 68px;
+  width: 48px;
+  height: 64px;
   overflow: hidden;
   background: var(--paper-bright);
   border: 1px solid var(--line);
@@ -267,8 +205,7 @@
 }
 
 .pageCopy strong,
-.pageCopy span,
-.pageCopy small {
+.pageCopy span {
   display: block;
 }
 
@@ -280,18 +217,11 @@
 
 .pageCopy span {
   overflow: hidden;
-  color: var(--ink-soft);
+  color: var(--ink-muted);
   font-size: var(--type-meta);
   line-height: var(--line-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.pageCopy small {
-  color: var(--ink-muted);
-  font-size: var(--type-meta);
-  line-height: var(--line-meta);
-  font-variant-numeric: tabular-nums;
 }
 
 .pageActions {
@@ -301,8 +231,8 @@
 
 .pageActions button {
   display: grid;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border: 0;
   border-radius: var(--radius-control);
@@ -314,28 +244,25 @@
 
 .addMoreButton {
   display: inline-flex;
-  width: 100%;
-  min-height: var(--touch-target);
+  min-height: 40px;
   margin-top: var(--space-4);
+  padding: 0 var(--space-4);
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  color: var(--accent);
+  color: var(--ink);
   background: transparent;
   cursor: pointer;
   font-size: var(--type-control);
-  line-height: var(--line-control);
-  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out);
 }
 
-/* 右侧元信息面板：亮纸细边，无阴影 */
+/* 右侧曲目信息：直接融入纸面，左侧一条细墨线分隔 */
 .metadataPanel {
-  padding: var(--space-5);
-  background: var(--paper-bright);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-group);
+  padding-left: var(--space-7);
+  border-left: 1px solid var(--line);
 }
 
 .details {
@@ -351,50 +278,36 @@
   font-weight: 500;
 }
 
-.details h2 small,
-.audioSection h2 small,
-.details label span small {
-  color: var(--ink-muted);
-  font-size: var(--type-meta);
-  font-weight: 400;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
-.details label {
-  display: block;
-}
-
-.details label + label {
+.details > .field + .field {
   margin-top: var(--space-4);
 }
 
-.details label span {
-  display: block;
-  margin-bottom: var(--space-1);
+.field span {
   color: var(--ink-muted);
   font-size: var(--type-meta);
   line-height: var(--line-meta);
 }
 
-.details input,
-.details select {
+.field input {
   width: 100%;
-  min-height: var(--touch-target);
-  padding: var(--space-2) 0;
+  height: 40px;
+  padding: 0;
   border: 0;
   border-bottom: 1px solid var(--border);
+  border-radius: 0;
   color: var(--ink);
-  background: transparent;
+  background-color: transparent;
   font-size: var(--type-body);
-  line-height: var(--line-body);
+  line-height: 40px;
 }
 
-.details select {
-  font-size: var(--type-control);
-  line-height: var(--line-control);
-  cursor: pointer;
-}
-
-.details input::placeholder {
+.field input::placeholder {
   color: var(--ink-faint);
 }
 
@@ -403,18 +316,21 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
   margin-top: var(--space-4);
+  align-items: end;
 }
 
-.guitarMetaRow label {
-  margin-top: 0;
+.toggleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
 }
 
 .practiceToggle {
-  display: flex;
+  display: inline-flex;
   gap: var(--space-2);
   align-items: center;
-  min-height: var(--touch-target);
-  margin-top: var(--space-4);
+  min-height: 36px;
   color: var(--ink-soft);
   font-size: var(--type-control);
   line-height: var(--line-control);
@@ -422,11 +338,9 @@
 }
 
 .practiceToggle input {
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
   accent-color: var(--accent);
   flex: none;
 }
@@ -435,21 +349,10 @@
   padding-top: var(--space-5);
 }
 
-.audioSection h2 {
-  margin-bottom: var(--space-1);
-}
-
-.audioSection > div > p {
-  margin: 0 0 var(--space-4);
-  color: var(--ink-muted);
-  font-size: var(--type-meta);
-  line-height: var(--line-meta);
-}
-
 .audioButton {
   display: inline-flex;
   width: 100%;
-  min-height: var(--touch-target);
+  min-height: 40px;
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
@@ -459,29 +362,17 @@
   background: transparent;
   cursor: pointer;
   font-size: var(--type-control);
-  line-height: var(--line-control);
   transition: background-color 140ms var(--ease-out);
 }
 
 .audioFile {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 40px;
+  grid-template-columns: 20px minmax(0, 1fr) 36px;
   gap: var(--space-2);
   align-items: center;
-  padding: var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--paper);
-}
-
-.audioFile > span {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  color: var(--accent);
-  background: var(--accent-wash);
-  border-radius: var(--radius-control);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
 }
 
 .audioFile > div {
@@ -495,6 +386,7 @@
 
 .audioFile strong {
   overflow: hidden;
+  color: var(--ink);
   font-size: var(--type-control);
   line-height: var(--line-control);
   font-weight: 500;
@@ -505,14 +397,13 @@
 .audioFile small {
   color: var(--ink-muted);
   font-size: var(--type-meta);
-  line-height: var(--line-meta);
   font-variant-numeric: tabular-nums;
 }
 
 .audioFile button {
   display: grid;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border: 0;
   border-radius: var(--radius-control);
@@ -527,16 +418,15 @@
     background: var(--accent-wash);
   }
 
-  .saveButton:hover {
+  .saveButton:hover:not(:disabled) {
     background: var(--accent-pressed);
   }
 
-  .dropZone:hover,
-  .addMoreButton:hover {
+  .dropZone:hover {
     border-color: var(--accent);
-    background: var(--accent-wash);
   }
 
+  .addMoreButton:hover,
   .audioButton:hover {
     background: var(--paper-subtle);
   }
@@ -559,8 +449,7 @@
   }
 
   .content {
-    width: min(100% - 32px, 1060px);
-    padding-top: var(--space-5);
+    padding: var(--space-5) var(--space-4) 0;
   }
 
   .entryLayout {
@@ -568,9 +457,15 @@
     gap: var(--space-6);
   }
 
+  .metadataPanel {
+    padding-left: 0;
+    padding-top: var(--space-5);
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
   .pageRow {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: var(--space-3);
+    grid-template-columns: 44px minmax(0, 1fr);
   }
 
   .grip {

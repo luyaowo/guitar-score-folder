@@ -1,5 +1,5 @@
-import { useBlobUrl } from '../hooks/useBlobUrl'
 import type { CropRect } from '../types'
+import { useScoreImageUrl } from '../utils/paperInk'
 import styles from './CroppedBlobImage.module.css'
 
 interface CroppedBlobImageProps {
@@ -10,6 +10,7 @@ interface CroppedBlobImageProps {
   alt: string
   className?: string
   loading?: 'eager' | 'lazy'
+  paperInk?: boolean
 }
 
 export default function CroppedBlobImage({
@@ -20,8 +21,9 @@ export default function CroppedBlobImage({
   alt,
   className = '',
   loading = 'lazy',
+  paperInk = false,
 }: CroppedBlobImageProps) {
-  const url = useBlobUrl(blob)
+  const url = useScoreImageUrl(blob, paperInk)
   const safeWidth = Math.max(0.01, rect.width)
   const safeHeight = Math.max(0.01, rect.height)
   const ratio = (sourceWidth * safeWidth) / (sourceHeight * safeHeight)
