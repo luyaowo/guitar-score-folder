@@ -1,0 +1,26 @@
+{
+  "name": "吉他谱夹",
+  "short_name": "吉他谱夹",
+  "description": "面向 iPad 的本地个人吉他谱夹：导入图片与 PDF，10 秒展开单向连续谱，半屏步进或蓝牙脚踏板顺畅弹唱。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f4ed",
+  "theme_color": "#f5f4ed",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+/* PlayerScreen —— 对齐 tokens.css（深暖墨炭护眼演奏屏 + 亮纸控制条与和弦抽屉） */
+
+.player {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--player-ink);
+  background: var(--player-bg);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.stage::-webkit-scrollbar {
+  display: none;
+}
+
+.scoreStack {
+  width: min(calc(100% - 48px), 960px);
+  margin: 0 auto;
+  padding: max(84px, calc(env(safe-area-inset-top) + 64px)) 0 max(168px, calc(env(safe-area-inset-bottom) + 144px));
+}
+
+.scorePage {
+  position: relative;
+  min-height: 220px;
+  margin-bottom: var(--space-6);
+  padding: clamp(var(--space-2), 1.8vw, var(--space-4));
+  background: var(--paper-bright);
+  border-radius: var(--radius-paper);
+  box-shadow: var(--shadow-paper);
+}
+
+.pageNumber {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 1px var(--space-2);
+  color: var(--ink-muted);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreImage {
+  width: 100%;
+  height: auto;
+}
+
+.scoreSlice {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-bright);
+}
+
+.scoreSlice:first-child {
+  border-radius: var(--radius-paper) var(--radius-paper) 0 0;
+}
+
+.scoreSlice:last-of-type {
+  border-radius: 0 0 var(--radius-paper) var(--radius-paper);
+}
+
+.scoreCrop {
+  outline: 1px solid var(--line-soft);
+}
+
+.endMark {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.endMark span {
+  color: var(--player-ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+  letter-spacing: 0.08em;
+}
+
+.endMark strong {
+  font-size: var(--type-title);
+  line-height: var(--line-title);
+  font-weight: 500;
+}
+
+.playerHeader {
+  position: absolute;
+  top: max(var(--space-4), env(safe-area-inset-top));
+  left: max(var(--space-4), env(safe-area-inset-left));
+  right: max(var(--space-4), env(safe-area-inset-right));
+  z-index: 30;
+  display: grid;
+  grid-template-columns: var(--touch-target) 1fr var(--touch-target);
+  align-items: center;
+  transition: opacity 180ms var(--ease-out);
+}
+
+.playerHeader button {
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--player-control-ink);
+  background: var(--player-control-bg);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.playerHeader > div {
+  min-width: 0;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.playerHeader strong,
+.playerHeader span {
+  display: block;
+}
+
+.playerHeader strong {
+  overflow: hidden;
+  font-size: var(--type-group);
+  line-height: var(--line-group);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playerHeader span {
+  color: var(--player-ink-soft);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.controlsShown {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.controlsHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.controls {
+  position: absolute;
+  right: max(var(--space-5), env(safe-area-inset-right));
+  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  left: max(var(--space-5), env(safe-area-inset-left));
+  z-index: 30;
+  display: grid;
+  grid-template-columns: var(--touch-target) var(--touch-target) minmax(0, 1fr) var(--touch-target) var(--touch-target);
+  min-height: 68px;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 540px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  background: var(--paper-bright);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+  transition: opacity 180ms var(--ease-out);
+}
+
+.controls > button {
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink-soft);
+  background: var(--paper);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.controls .mainControl {
+  border: 0;
+  color: var(--paper-bright);
+  background: var(--accent);
+}
+
+.progressTrack {
+  position: absolute;
+  top: 0;
+  left: var(--space-5);
+  right: var(--space-5);
+  height: 2px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.progressTrack span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.time {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time i {
+  color: var(--ink-faint);
+  font-style: normal;
+}
+
+.wakeWarning {
+  position: absolute;
+  top: max(76px, calc(env(safe-area-inset-top) + 64px));
+  left: 50%;
+  z-index: 32;
+  width: min(calc(100% - 32px), 500px);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--player-warn-ink);
+  background: var(--player-warn-bg);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-2);
+  border: 0;
+  color: var(--player-control-ink);
+  background: var(--player-control-bg);
+  cursor: pointer;
+  text-align: center;
+}
+
+.countdown span,
+.countdown small {
+  color: var(--player-ink-soft);
+}
+
+.countdown span {
+  font-size: var(--type-group);
+  line-height: var(--line-group);
+}
+
+.countdown strong {
+  margin: var(--space-1) 0;
+  color: var(--player-count-accent);
+  font-size: clamp(88px, 16vw, 144px);
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown small {
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.drawerScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 48;
+  border: 0;
+  background: rgba(24, 24, 23, 0.36);
+}
+
+.chordDrawer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  max-height: min(72vh, 660px);
+  padding: var(--space-5) max(var(--space-5), env(safe-area-inset-right)) max(var(--space-6), calc(env(safe-area-inset-bottom) + 16px)) max(var(--space-5), env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper-bright);
+  border-top: 1px solid var(--line);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--shadow-sheet);
+  opacity: 0;
+  transform: translateY(104%);
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.drawerOpen {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.drawerHeader span,
+.drawerHeader strong {
+  display: block;
+}
+
+.drawerHeader span {
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.drawerHeader strong {
+  font-size: var(--type-title);
+  line-height: var(--line-title);
+  font-weight: 500;
+}
+
+.drawerHeader button {
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+}
+
+.chordDrawer > p {
+  margin: var(--space-3) 0 var(--space-4);
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.drawerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: var(--space-3);
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.errorPage {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  background: var(--paper);
+  color: var(--ink-muted);
+}
+
+.errorPage button {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .playerHeader button:hover {
+    background: rgba(56, 54, 49, 0.94);
+  }
+
+  .drawerHeader button:hover {
+    background: var(--accent-wash);
+    color: var(--accent);
+  }
+
+  .controls > button:hover {
+    background: var(--paper-subtle);
+    border-color: var(--border);
+  }
+
+  .controls .mainControl:hover {
+    background: var(--accent-pressed);
+  }
+}
+
+@media (max-width: 767px) {
+  .scoreStack {
+    width: calc(100% - 20px);
+  }
+}

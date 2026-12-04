@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+ios/App/App/public/
+
+# macOS & Editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Logs & env
+npm-debug.log*
+.env
+.env.*
+
+# Xcode user state & build
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+ios/App/build/
+DerivedData/

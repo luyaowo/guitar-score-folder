@@ -1,0 +1,844 @@
+/* SongDetailScreen —— 对齐「且记」v1.8 纸墨体系（Kindle 纸张感）
+ * 整张暖纸铺开；唯一深藏蓝主动作「开始演奏」，其余控件退回细墨线与纸面；零圆圈图标底、零多余浮影。 */
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 60px;
+  padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-6) var(--space-2);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.backButton,
+.editButton {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.backButton {
+  justify-self: start;
+}
+
+.editButton {
+  justify-self: end;
+}
+
+.topTitle {
+  justify-self: center;
+}
+
+.topTitle span {
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+  color: var(--ink);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 370px) minmax(0, 540px);
+  gap: clamp(var(--space-8), 6vw, 72px);
+  width: min(100% - 48px, 1020px);
+  margin: 0 auto;
+  padding: var(--space-8) 0 64px;
+}
+
+.previewColumn {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+}
+
+.previewPaper {
+  position: relative;
+  width: 100%;
+  background: var(--paper-bright);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-paper);
+  box-shadow: var(--shadow-paper);
+  overflow: hidden;
+}
+
+.previewImage {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.previewPaper > span {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 var(--space-2);
+  color: var(--paper-bright);
+  background: rgba(24, 24, 23, 0.72);
+  border-radius: 4px;
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.localNote {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.mainColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.songHeader {
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.songHeader h1 {
+  margin: 0;
+  font-size: var(--type-display);
+  line-height: var(--line-display);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.practiceButton {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  white-space: nowrap;
+  transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.practiceButtonActive {
+  color: var(--accent);
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+
+.songHeader > p {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+}
+
+.songFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  margin-top: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  font-variant-numeric: tabular-nums;
+}
+
+.songFacts span {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.guitarTag {
+  padding: 1px var(--space-2);
+  color: var(--ink);
+  background: var(--paper-bright);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+/* 唯一实心深藏蓝主操作：开始演奏（无浮影） */
+.playButton {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--paper-bright);
+  background: var(--accent);
+  cursor: pointer;
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-out);
+}
+
+/* 次操作：透明纸底 + 1px 细描边 */
+.settingsButton {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+/* 单向连续谱区：直接落在纸面上，无卡片、无圆圈底 */
+.linearScoreSection {
+  margin: 0 !important;
+  padding: var(--space-6) 0 0 !important;
+  border-bottom: 0 !important;
+}
+
+.linearScoreCard {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-3);
+}
+
+.linearScoreCard strong {
+  display: block;
+  font-size: var(--type-body);
+  line-height: var(--line-body);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.linearScoreCard p {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+}
+
+.linearScoreActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  flex: none;
+}
+
+.linearScoreCard button {
+  flex: none;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  white-space: nowrap;
+  transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.linearScoreCard .resetRouteButton {
+  border-color: transparent;
+  padding: 0 var(--space-3);
+  color: var(--ink-muted);
+}
+
+.notFound {
+  padding: 64px var(--space-6);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.notFound button {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* ===== 演奏设置抽屉（亮纸浮层 + 1px 细线分隔） ===== */
+
+.settingsScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  border: 0;
+  background: rgba(24, 24, 23, 0.22);
+  cursor: pointer;
+}
+
+.settingsDrawer {
+  position: fixed;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--paper-bright);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sheet);
+}
+
+.settingsDrawer::before {
+  content: "";
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  width: 36px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.drawerHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  background: var(--paper-bright);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.drawerHeader > div > p {
+  display: none;
+}
+
+.drawerHeader h2 {
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: var(--line-title);
+  font-weight: 500;
+}
+
+.drawerHeader button {
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+}
+
+.settingSection {
+  margin: 0 var(--space-6);
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settingSection:last-of-type {
+  border-bottom: 0;
+}
+
+.sectionTitle {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* 去除圆圈底：纯细线图标直接落在纸面上 */
+.sectionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  background: transparent;
+}
+
+.sectionTitle h2 {
+  margin: 0;
+  font-size: var(--type-group);
+  line-height: var(--line-group);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.sectionTitle p {
+  margin: 0;
+}
+
+/* 去除多余的彩色眉标叠字，保持纸面平静 */
+.eyebrow {
+  display: none;
+}
+
+/* 变调夹与调式 */
+.metaSelectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.metaSelectGrid label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.metaSelectGrid span {
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.metaSelectGrid select {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+}
+
+/* 滚动速度 */
+.totalTime {
+  display: grid;
+  grid-template-columns: var(--touch-target) minmax(0, 1fr) var(--touch-target);
+  gap: var(--space-4);
+  align-items: center;
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.totalTime button,
+.stepper button {
+  display: grid;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.totalTime > div {
+  text-align: center;
+}
+
+.totalTime strong {
+  display: block;
+  font-size: var(--type-display);
+  line-height: var(--line-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalTime span {
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.timeRange {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--accent);
+}
+
+.rangeLabels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.pageTimingList {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--line-soft);
+}
+
+.pageTimingRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.pageTimingRow:last-child {
+  border-bottom: 0;
+}
+
+.miniThumb {
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-paper);
+}
+
+.miniThumbImage {
+  width: 40px;
+  height: 52px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.pageTimingRow strong {
+  display: block;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  font-weight: 500;
+}
+
+.pageTimingRow span {
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: var(--touch-target) 54px var(--touch-target);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepper output {
+  text-align: center;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 倒数分段控件（对齐且记） */
+.countdownChoices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  padding: var(--space-1);
+  background: var(--paper-subtle);
+  border-radius: var(--radius-group);
+}
+
+.countdownChoices button {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownChoices .choiceSelected {
+  color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.audioSyncNote,
+.linearTimingNote {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-soft);
+}
+
+.audioSyncNote > svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.linearTimingNote > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  color: var(--accent);
+  background: var(--accent-wash);
+  border-radius: var(--radius-control);
+  font-size: var(--type-control);
+  font-variant-numeric: tabular-nums;
+}
+
+.audioSyncNote strong,
+.linearTimingNote strong {
+  display: block;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+  font-weight: 500;
+}
+
+.audioSyncNote p,
+.linearTimingNote p {
+  margin: 2px 0 0;
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+/* 和弦备忘 */
+.chordChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.chordChoices button {
+  min-width: var(--touch-target);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+}
+
+.chordChoices .chordSelected {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--accent);
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+
+.chordHint {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--type-meta);
+  line-height: var(--line-meta);
+}
+
+.selectedChordSection {
+  margin-top: var(--space-4);
+}
+
+.chordDisclosure {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+}
+
+.chordGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.error {
+  margin: var(--space-3) var(--space-6) 0;
+  color: var(--danger);
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+}
+
+.actionBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding: var(--space-3) var(--space-6) max(var(--space-3), env(safe-area-inset-bottom));
+  background: var(--paper-bright);
+  border-top: 1px solid var(--line-soft);
+}
+
+.saveButton,
+.doneButton {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font-size: var(--type-control);
+  line-height: var(--line-control);
+}
+
+.saveButton {
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background: transparent;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.doneButton {
+  border: 0;
+  color: var(--paper-bright);
+  background: var(--accent);
+  transition: background-color 140ms var(--ease-out);
+}
+
+@media (min-width: 768px) {
+  .settingsDrawer {
+    top: 50%;
+    left: 50%;
+    width: min(680px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    padding-top: var(--space-3);
+    border-radius: var(--radius-sheet);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (max-width: 767px) {
+  .topBar {
+    padding-inline: var(--space-3);
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+    width: min(100% - 32px, 1020px);
+    padding-top: var(--space-6);
+  }
+
+  .previewColumn {
+    position: static;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .settingsDrawer {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 92vh;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    padding-top: var(--space-3);
+  }
+
+  .drawerHeader,
+  .actionBar {
+    padding-inline: var(--space-5);
+  }
+
+  .settingSection {
+    margin-inline: var(--space-5);
+  }
+}
+
+@media (hover: hover) {
+  .playButton:hover,
+  .doneButton:hover {
+    background: var(--accent-pressed);
+  }
+
+  .settingsButton:hover,
+  .saveButton:hover,
+  .practiceButton:hover,
+  .totalTime button:hover,
+  .stepper button:hover {
+    background: var(--paper-subtle);
+  }
+
+  .backButton:hover,
+  .editButton:hover,
+  .drawerHeader button:hover,
+  .linearScoreCard button:hover {
+    background: var(--accent-wash);
+    color: var(--accent);
+  }
+
+  .linearScoreCard .resetRouteButton:hover {
+    background: var(--danger-wash);
+    color: var(--danger);
+  }
+}

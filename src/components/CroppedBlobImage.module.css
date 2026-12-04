@@ -1,0 +1,14 @@
+.crop {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--paper-bright);
+}
+
+.crop img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
