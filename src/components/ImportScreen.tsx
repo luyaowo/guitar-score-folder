@@ -179,7 +179,7 @@ export default function ImportScreen({ songId, onCancel, onSaved }: ImportScreen
       capo: capo > 0 ? capo : undefined,
       keySignature: keySignature || undefined,
       practicing: practicing || undefined,
-      paperInk: paperInk || undefined,
+      paperInk,
     }
     try {
       await saveSongBundle({

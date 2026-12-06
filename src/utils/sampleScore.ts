@@ -1,4 +1,4 @@
-import { db, savePerformanceScore, saveSongBundle } from '../db'
+import { db } from '../db'
 import { importScoreFiles } from './fileImport'
 import type { PageMime, PerformanceScoreRecord, ScorePageRecord, SongRecord } from '../types'
 
@@ -342,10 +342,40 @@ async function renderPageTwo(): Promise<{ blob: Blob; mimeType: PageMime }> {
   return canvasToBlob(canvas)
 }
 
-export async function installSampleSong(): Promise<string> {
-  const songId = crypto.randomUUID?.() ?? `sample-${Date.now()}`
-  const page1Id = crypto.randomUUID?.() ?? `${songId}-p1`
-  const page2Id = crypto.randomUUID?.() ?? `${songId}-p2`
+const TWINKLE_ID = 'sample-twinkle-twinkle'
+const TWINKLE_FIRST_PAGE = '小星星示范谱-第1页.webp'
+const KE_BU_KE_YI_ID = 'sample-ke-bu-ke-yi'
+
+async function keepExistingSample(id: string, legacyFirstPage?: string): Promise<boolean> {
+  return db.transaction('rw', db.installedSamples, db.songs, db.pages, async () => {
+    if (await db.installedSamples.get(id)) return true
+    let song = await db.songs.get(id)
+    if (!song && legacyFirstPage) {
+      // Older releases assigned a random song ID to the built-in Twinkle Twinkle.
+      const page = await db.pages.filter((item) => item.fileName === legacyFirstPage).first()
+      if (page) song = await db.songs.get(page.songId)
+    }
+    if (!song) return false
+    if (song.paperInk === undefined) await db.songs.update(song.id, { paperInk: true })
+    await db.installedSamples.add({ id })
+    return true
+  })
+}
+
+async function saveSample(song: SongRecord, pages: ScorePageRecord[], score: PerformanceScoreRecord) {
+  await db.transaction('rw', db.installedSamples, db.songs, db.pages, db.performanceScores, async () => {
+    if (await db.installedSamples.get(song.id)) return
+    await db.songs.add(song)
+    await db.pages.bulkAdd(pages)
+    await db.performanceScores.add(score)
+    await db.installedSamples.add({ id: song.id })
+  })
+}
+
+async function installTwinkle() {
+  const songId = TWINKLE_ID
+  const page1Id = `${songId}-p1`
+  const page2Id = `${songId}-p2`
   const now = Date.now()
 
   const [img1, img2] = await Promise.all([renderPageOne(), renderPageTwo()])
@@ -362,6 +392,7 @@ export async function installSampleSong(): Promise<string> {
     capo: 2,
     keySignature: 'C',
     practicing: true,
+    paperInk: true,
   }
 
   const pages: ScorePageRecord[] = [
@@ -369,7 +400,7 @@ export async function installSampleSong(): Promise<string> {
       id: page1Id,
       songId,
       order: 0,
-      fileName: '小星星示范谱-第1页.webp',
+      fileName: TWINKLE_FIRST_PAGE,
       mimeType: img1.mimeType,
       blob: img1.blob,
       width: PAGE_WIDTH,
@@ -421,14 +452,10 @@ export async function installSampleSong(): Promise<string> {
     ],
   }
 
-  await saveSongBundle({ song, pages })
-  await savePerformanceScore(performanceScore)
-  return songId
+  await saveSample(song, pages, performanceScore)
 }
 
-export const KE_BU_KE_YI_ID = 'sample-ke-bu-ke-yi'
-
-export async function installKeBuKeYi() {
+async function installKeBuKeYi() {
   const songId = KE_BU_KE_YI_ID
   const files = await Promise.all([1, 2, 3, 4].map(async (number) => {
     const response = await fetch(`${import.meta.env.BASE_URL}samples/ke-bu-ke-yi/${number}.jpg`)
@@ -440,32 +467,40 @@ export async function installKeBuKeYi() {
   const imported = await importScoreFiles(files, () => {})
   const pages = imported.map((page, order) => ({ ...page, order, songId, durationSec: 60 }))
   const now = Date.now()
-  await db.transaction('rw', db.songs, db.pages, db.performanceScores, async () => {
-    if (await db.songs.get(songId)) return
-    await db.songs.add({
-      id: songId,
-      title: '可不可以',
-      artist: '张紫豪 · 优咔音乐 · 青树编配',
-      keySignature: 'C',
-      capo: 1,
-      selectedChordIds: ['G', 'Em', 'Am', 'C', 'E', 'C7'],
-      createdAt: now,
-      updatedAt: now,
-      countdownSec: 3,
-      lastPositionRatio: 0,
-      practicing: true,
-    })
-    await db.pages.bulkAdd(pages)
-    await db.performanceScores.add({
-      songId,
-      updatedAt: now,
-      totalDurationSec: pages.reduce((sum, page) => sum + page.durationSec, 0),
-      items: pages.map((page) => ({
-        id: `${songId}-s${page.order + 1}`,
-        pageId: page.id,
-        label: `第 ${page.order + 1} 页`,
-        rect: { x: 0, y: 0, width: 1, height: 1 },
-      })),
-    })
+  await saveSample({
+    id: songId,
+    title: '可不可以',
+    artist: '张紫豪 · 优咔音乐 · 青树编配',
+    keySignature: 'C',
+    capo: 1,
+    selectedChordIds: ['G', 'Em', 'Am', 'C', 'E', 'C7'],
+    createdAt: now,
+    updatedAt: now,
+    countdownSec: 3,
+    lastPositionRatio: 0,
+    practicing: true,
+    paperInk: true,
+  }, pages, {
+    songId,
+    updatedAt: now,
+    totalDurationSec: pages.reduce((sum, page) => sum + page.durationSec, 0),
+    items: pages.map((page) => ({
+      id: `${songId}-s${page.order + 1}`,
+      pageId: page.id,
+      label: `第 ${page.order + 1} 页`,
+      rect: { x: 0, y: 0, width: 1, height: 1 },
+    })),
   })
+}
+
+let sampleSetup: Promise<void> | undefined
+
+export function ensureBuiltInSamples() {
+  sampleSetup ??= (async () => {
+    if (!await keepExistingSample(TWINKLE_ID, TWINKLE_FIRST_PAGE)) await installTwinkle()
+    if (!await keepExistingSample(KE_BU_KE_YI_ID)) await installKeBuKeYi()
+  })().finally(() => {
+    sampleSetup = undefined
+  })
+  return sampleSetup
 }

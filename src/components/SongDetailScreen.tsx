@@ -97,7 +97,7 @@ export default function SongDetailScreen({ songId, onBack, onEdit, onArrange, on
     if (!bundle) return
     const nextSong = {
       ...bundle.song,
-      paperInk: !bundle.song.paperInk || undefined,
+      paperInk: !bundle.song.paperInk,
       updatedAt: Date.now(),
     }
     setBundle({ ...bundle, song: nextSong })

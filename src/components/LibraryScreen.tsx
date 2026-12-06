@@ -3,7 +3,7 @@ import { Bookmark, Pencil, Plus, Trash2 } from 'lucide-react'
 import { deleteSong, getSongBundle, listSongs, updateSong } from '../db'
 import type { SongSummary } from '../types'
 import { formatCapo, formatDuration, formatKeySignature } from '../utils/format'
-import { installKeBuKeYi, installSampleSong, KE_BU_KE_YI_ID } from '../utils/sampleScore'
+import { ensureBuiltInSamples } from '../utils/sampleScore'
 import BlobImage from './BlobImage'
 import styles from './LibraryScreen.module.css'
 
@@ -58,15 +58,23 @@ export default function LibraryScreen({ onCreate, onOpen, onEdit }: LibraryScree
   const [songs, setSongs] = useState<SongSummary[]>([])
   const [filter, setFilter] = useState<LibraryFilter>('all')
   const [loading, setLoading] = useState(true)
-  const [installingSample, setInstallingSample] = useState(false)
-
-  const [sampleError, setSampleError] = useState('')
-  const hasKeBuKeYi = songs.some((song) => song.id === KE_BU_KE_YI_ID)
+  const [loadError, setLoadError] = useState('')
 
   const loadSongs = useCallback(async () => {
     setLoading(true)
-    setSongs(await listSongs())
-    setLoading(false)
+    setLoadError('')
+    try {
+      await ensureBuiltInSamples()
+    } catch {
+      setLoadError('示范谱暂时没有载入完整。')
+    }
+    try {
+      setSongs(await listSongs())
+    } catch {
+      setLoadError('暂时无法打开谱夹。')
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
@@ -95,21 +103,6 @@ export default function LibraryScreen({ onCreate, onOpen, onEdit }: LibraryScree
     if (!window.confirm(`删除《${song.title}》？原始图片和 PDF 不会受影响。`)) return
     await deleteSong(song.id)
     await loadSongs()
-  }
-
-  const handleInstallSample = async () => {
-    if (installingSample) return
-    setInstallingSample(true)
-    setSampleError('')
-    try {
-      if (songs.length === 0) await installSampleSong()
-      await installKeBuKeYi()
-    } catch {
-      setSampleError('示范谱未能完整载入，请检查网络和设备存储空间后重试。')
-    } finally {
-      setInstallingSample(false)
-      await loadSongs()
-    }
   }
 
   return (
@@ -161,14 +154,6 @@ export default function LibraryScreen({ onCreate, onOpen, onEdit }: LibraryScree
                 <button className={styles.primaryButton} type="button" onClick={onCreate}>
                   选择图片或 PDF
                 </button>
-                <button
-                  className={styles.secondaryButton}
-                  type="button"
-                  onClick={() => void handleInstallSample()}
-                  disabled={installingSample}
-                >
-                  {installingSample ? '正在载入…' : '载入示范谱'}
-                </button>
               </div>
             </div>
           </section>
@@ -196,17 +181,12 @@ export default function LibraryScreen({ onCreate, onOpen, onEdit }: LibraryScree
           )
         ) : null}
 
-        {!loading && songs.length > 0 && !hasKeBuKeYi ? (
-          <button
-            className={styles.sampleLink}
-            type="button"
-            onClick={() => void handleInstallSample()}
-            disabled={installingSample}
-          >
-            {installingSample ? '正在载入…' : '载入示范谱《可不可以》'}
-          </button>
+        {loadError ? (
+          <div>
+            <p role="alert" className={styles.status}>{loadError}</p>
+            <button className={styles.secondaryButton} type="button" onClick={() => void loadSongs()}>重试</button>
+          </div>
         ) : null}
-        {sampleError ? <p role="alert" className={styles.status}>{sampleError}</p> : null}
 
         <footer className={styles.footer}>仅存于当前设备 · 不上传云端</footer>
       </main>

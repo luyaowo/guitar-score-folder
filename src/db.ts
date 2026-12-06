@@ -6,6 +6,7 @@ class GuitarScoreDatabase extends Dexie {
   pages!: Table<ScorePageRecord, string>
   audioTracks!: Table<AudioTrackRecord, string>
   performanceScores!: Table<PerformanceScoreRecord, string>
+  installedSamples!: Table<{ id: string }, string>
 
   constructor() {
     super('guitar-score-folder-v1')
@@ -24,6 +25,7 @@ class GuitarScoreDatabase extends Dexie {
       audioTracks: 'songId',
       performanceScores: 'songId, updatedAt',
     })
+    this.version(4).stores({ installedSamples: 'id' })
   }
 }
 
