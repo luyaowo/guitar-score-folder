@@ -98,35 +98,35 @@ export function getPaperInkBlob(blob: Blob): Promise<Blob> {
 }
 
 export function useScoreImageUrl(blob?: Blob, paperInk = false): string | undefined {
-  const [activeBlob, setActiveBlob] = useState<Blob | undefined>(blob)
-  const [url, setUrl] = useState<string>()
+  const [image, setImage] = useState<{ source: Blob; paperInk: boolean; url: string }>()
 
   useEffect(() => {
     if (!blob) {
-      setActiveBlob(undefined)
+      setImage(undefined)
       return
     }
-    if (!paperInk) {
-      setActiveBlob(blob)
-      return
-    }
+
     let cancelled = false
-    setActiveBlob((current) => current ?? blob)
-    void getPaperInkBlob(blob).then((processed) => {
-      if (!cancelled) setActiveBlob(processed)
-    })
-    return () => { cancelled = true }
+    let url: string | undefined
+    const show = (result: Blob) => {
+      if (cancelled) return
+      url = URL.createObjectURL(result)
+      setImage({ source: blob, paperInk, url })
+    }
+
+    if (paperInk) {
+      setImage(undefined)
+      void getPaperInkBlob(blob).then(show)
+    } else {
+      show(blob)
+    }
+
+    return () => {
+      cancelled = true
+      if (url) URL.revokeObjectURL(url)
+    }
   }, [blob, paperInk])
 
-  useEffect(() => {
-    if (!activeBlob) {
-      setUrl(undefined)
-      return
-    }
-    const nextUrl = URL.createObjectURL(activeBlob)
-    setUrl(nextUrl)
-    return () => URL.revokeObjectURL(nextUrl)
-  }, [activeBlob])
-
-  return url
+  // Wait for the current image and mode; an earlier render may still hold the original.
+  return image && image.source === blob && image.paperInk === paperInk ? image.url : undefined
 }
