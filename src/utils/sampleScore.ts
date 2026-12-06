@@ -1,4 +1,5 @@
-import { savePerformanceScore, saveSongBundle } from '../db'
+import { db, savePerformanceScore, saveSongBundle } from '../db'
+import { importScoreFiles } from './fileImport'
 import type { PageMime, PerformanceScoreRecord, ScorePageRecord, SongRecord } from '../types'
 
 interface TabMeasure {
@@ -423,4 +424,48 @@ export async function installSampleSong(): Promise<string> {
   await saveSongBundle({ song, pages })
   await savePerformanceScore(performanceScore)
   return songId
+}
+
+export const KE_BU_KE_YI_ID = 'sample-ke-bu-ke-yi'
+
+export async function installKeBuKeYi() {
+  const songId = KE_BU_KE_YI_ID
+  const files = await Promise.all([1, 2, 3, 4].map(async (number) => {
+    const response = await fetch(`${import.meta.env.BASE_URL}samples/ke-bu-ke-yi/${number}.jpg`)
+    if (!response.ok) throw new Error(`第 ${number} 页载入失败`)
+    return new File([await response.blob()], `可不可以-第${number}页.jpg`, { type: 'image/jpeg' })
+  }))
+
+  // 使用原图导入流程，只读取尺寸，保留完整谱页、署名和水印。
+  const imported = await importScoreFiles(files, () => {})
+  const pages = imported.map((page, order) => ({ ...page, order, songId, durationSec: 60 }))
+  const now = Date.now()
+  await db.transaction('rw', db.songs, db.pages, db.performanceScores, async () => {
+    if (await db.songs.get(songId)) return
+    await db.songs.add({
+      id: songId,
+      title: '可不可以',
+      artist: '张紫豪 · 优咔音乐 · 青树编配',
+      keySignature: 'C',
+      capo: 1,
+      selectedChordIds: ['G', 'Em', 'Am', 'C', 'E', 'C7'],
+      createdAt: now,
+      updatedAt: now,
+      countdownSec: 3,
+      lastPositionRatio: 0,
+      practicing: true,
+    })
+    await db.pages.bulkAdd(pages)
+    await db.performanceScores.add({
+      songId,
+      updatedAt: now,
+      totalDurationSec: pages.reduce((sum, page) => sum + page.durationSec, 0),
+      items: pages.map((page) => ({
+        id: `${songId}-s${page.order + 1}`,
+        pageId: page.id,
+        label: `第 ${page.order + 1} 页`,
+        rect: { x: 0, y: 0, width: 1, height: 1 },
+      })),
+    })
+  })
 }

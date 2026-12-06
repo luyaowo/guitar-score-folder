@@ -3,7 +3,7 @@ import { Bookmark, Pencil, Plus, Trash2 } from 'lucide-react'
 import { deleteSong, getSongBundle, listSongs, updateSong } from '../db'
 import type { SongSummary } from '../types'
 import { formatCapo, formatDuration, formatKeySignature } from '../utils/format'
-import { installSampleSong } from '../utils/sampleScore'
+import { installKeBuKeYi, installSampleSong, KE_BU_KE_YI_ID } from '../utils/sampleScore'
 import BlobImage from './BlobImage'
 import styles from './LibraryScreen.module.css'
 
@@ -60,6 +60,9 @@ export default function LibraryScreen({ onCreate, onOpen, onEdit }: LibraryScree
   const [loading, setLoading] = useState(true)
   const [installingSample, setInstallingSample] = useState(false)
 
+  const [sampleError, setSampleError] = useState('')
+  const hasKeBuKeYi = songs.some((song) => song.id === KE_BU_KE_YI_ID)
+
   const loadSongs = useCallback(async () => {
     setLoading(true)
     setSongs(await listSongs())
@@ -97,11 +100,15 @@ export default function LibraryScreen({ onCreate, onOpen, onEdit }: LibraryScree
   const handleInstallSample = async () => {
     if (installingSample) return
     setInstallingSample(true)
+    setSampleError('')
     try {
-      await installSampleSong()
-      await loadSongs()
+      if (songs.length === 0) await installSampleSong()
+      await installKeBuKeYi()
+    } catch {
+      setSampleError('示范谱未能完整载入，请检查网络和设备存储空间后重试。')
     } finally {
       setInstallingSample(false)
+      await loadSongs()
     }
   }
 
@@ -160,7 +167,7 @@ export default function LibraryScreen({ onCreate, onOpen, onEdit }: LibraryScree
                   onClick={() => void handleInstallSample()}
                   disabled={installingSample}
                 >
-                  {installingSample ? '正在生成…' : '载入示范谱'}
+                  {installingSample ? '正在载入…' : '载入示范谱'}
                 </button>
               </div>
             </div>
@@ -188,6 +195,18 @@ export default function LibraryScreen({ onCreate, onOpen, onEdit }: LibraryScree
             </div>
           )
         ) : null}
+
+        {!loading && songs.length > 0 && !hasKeBuKeYi ? (
+          <button
+            className={styles.sampleLink}
+            type="button"
+            onClick={() => void handleInstallSample()}
+            disabled={installingSample}
+          >
+            {installingSample ? '正在载入…' : '载入示范谱《可不可以》'}
+          </button>
+        ) : null}
+        {sampleError ? <p role="alert" className={styles.status}>{sampleError}</p> : null}
 
         <footer className={styles.footer}>仅存于当前设备 · 不上传云端</footer>
       </main>

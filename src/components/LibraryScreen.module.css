@@ -349,6 +349,23 @@
   border-color: var(--border);
 }
 
+.sampleLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: var(--space-5);
+  color: var(--accent);
+  font-size: var(--type-control);
+  cursor: pointer;
+}
+
+.sampleLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .footer {
   margin-top: auto;
   padding-top: var(--space-8);
